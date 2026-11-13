@@ -2158,56 +2158,140 @@ if (data.size && data.size !== state.size) {
     const tot = cats.reduce((s,c)=>s+Math.max(0,c.v), 0);
     const win = window.open('', '_blank');
     if (!win) { toast('Pop-up blocked — allow pop-ups to export'); return; }
-    win.document.write(`<!doctype html><html><head><meta charset="utf-8"/><title>${eventName} — Carbon Report</title>
+    const logos = Array.from(document.querySelectorAll('.topbar .brand img')).map(i => `<img src="${i.src}" alt=""/>`).join('');
+    const fmtDate = d => d.toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'});
+    const dateStr = eventDate ? fmtDate(new Date(eventDate + 'T00:00:00')) : '';
+    const today = fmtDate(new Date());
+    const awaiting = b.name === 'Awaiting inputs';
+    const esc = v => String(v).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+    const name = esc(eventName);
+    const ranked = cats.map(c => ({...c, pct: tot > 0 ? Math.round(Math.max(0,c.v)/tot*100) : 0})).sort((a,c) => c.v - a.v);
+    const topCat = ranked[0];
+    const miles = Math.round(tCO2e * 2481);
+    const TIPS = {
+      'Transportation': 'Encourage attendees to arrive by subway, bus, bike or on foot. Share transit directions in event communications, add bike valet, and consider a venue close to major transit lines.',
+      'Food & Drink': 'Make plant-based dishes the default, offering at least one plant-based option per meal, and order closer to expected headcount to reduce waste.',
+      'Waste & Reuse': 'Set up clearly labeled compost, recycling and landfill stations, and donate leftover food and materials. The Good Clean Fun target is 90% waste diversion.',
+      'Energy': 'Connect to grid power instead of diesel generators where possible, and choose LED lighting and efficient sound equipment.',
+      'Venue & Material': 'Rent or reuse staging, signage and décor, and replace single-use cups and packaging with reusable or compostable options.'
+    };
+    const steps = awaiting ? [] : ranked.filter(c => c.v > 0).slice(0, 2).map(c => ({ t: c.n, d: TIPS[c.n] }));
+    if (!awaiting && r.divRate < 90 && !steps.find(st => st.t === 'Waste & Reuse')) steps.push({ t: 'Waste diversion', d: `This event diverted ${r.divRate}% of its waste from landfill. ${TIPS['Waste & Reuse']}` });
+    const BANDS = [
+      ['Low', '≤ 0.14', 'Top 25% of comparable events'],
+      ['Medium-Low', '0.14 – 0.40', 'Greener half of comparable events'],
+      ['Medium-High', '0.40 – 6.37', 'Room to improve'],
+      ['High', '> 6.37', 'Bottom 25% of comparable events']
+    ];
+    const summary = awaiting
+      ? `No emissions data has been entered for this event yet. Complete the calculator to generate a full report.`
+      : `${name} produced an estimated <b>${tCO2e.toFixed(2)} tonnes of CO₂e</b>, or <b>${perAtt.toFixed(2)} kg per attendee</b>. That is roughly equal to driving a typical car ${miles.toLocaleString()} miles. Per attendee, the event is in the <b>${b.name}</b> band, ${b.say} in a benchmark of 954 events. ${topCat.n} makes up ${topCat.pct}% of the total, making it the biggest opportunity to reduce emissions at future events.`;
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"/><title>${name} — Carbon Report</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@600;700;800&display=swap" rel="stylesheet"/>
 <style>
-  @page { size: letter; margin: 0.75in; }
-  body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #14130f; line-height: 1.5; }
-  h1 { font-family: 'Georgia', serif; font-weight: 500; font-size: 32pt; margin: 0 0 6pt; letter-spacing: -0.02em; }
-  .eyebrow { color: #4a7a3a; text-transform: uppercase; letter-spacing: 0.1em; font-size: 9pt; font-weight: 600; margin-bottom: 8pt; }
-  .meta { color: #6a675f; font-size: 10pt; margin-bottom: 24pt; }
-  .total-card { background: #1a2e1a; color: #fff; border-radius: 12pt; padding: 18pt 22pt; margin: 12pt 0; }
-  .total-card .lab { color: #c9e36b; font-size: 10pt; text-transform: uppercase; letter-spacing: 0.06em; }
-  .total-card .num { font-family: 'Georgia', serif; font-size: 44pt; line-height: 1; margin-top: 6pt; letter-spacing: -0.025em; }
-  .total-card .unit { color: #c9e36b; margin-left: 6pt; font-size: 14pt; }
-  .stat-row { display: flex; gap: 12pt; margin: 12pt 0 24pt; }
-  .stat { flex: 1; border: 1pt solid #e7e3d9; border-radius: 8pt; padding: 12pt; }
-  .stat .k { color: #6a675f; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.06em; }
-  .stat .v { font-family: 'Georgia', serif; font-size: 18pt; font-weight: 600; margin-top: 4pt; }
-  h2 { font-family: 'Georgia', serif; font-weight: 600; font-size: 14pt; margin: 24pt 0 10pt; letter-spacing: -0.01em; }
-  table { width: 100%; border-collapse: collapse; font-size: 10pt; }
-  td { padding: 7pt 0; border-bottom: 1pt solid #e7e3d9; }
-  td.bar { width: 50%; }
-  td.bar div { background: #e7e3d9; height: 6pt; border-radius: 3pt; overflow: hidden; }
-  td.bar div i { display: block; height: 100%; background: #4a7a3a; border-radius: 3pt; }
-  td.pct { width: 60pt; text-align: right; font-family: 'Georgia', serif; font-weight: 600; }
-  .band { display: inline-block; padding: 3pt 9pt; border-radius: 99pt; font-size: 9pt; font-weight: 600; background: #e2efad; color: #1a2e1a; }
-  .footer { margin-top: 32pt; font-size: 8pt; color: #6a675f; line-height: 1.5; border-top: 1pt solid #e7e3d9; padding-top: 12pt; }
-  .interpret { background: #f3f1ec; border-left: 3pt solid #4a7a3a; padding: 12pt 14pt; border-radius: 0 6pt 6pt 0; font-size: 11pt; margin: 12pt 0; }
-</style></head><body>
-<div class="eyebrow">NYC Sustainable Events · Carbon Report</div>
-<h1>${eventName}</h1>
-<div class="meta">${eventDate ? new Date(eventDate).toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'}) + ' · ' : ''}${SIZE_LABELS[state.size]} scale · ${r.att.toLocaleString() || 0} attendees</div>
-<div class="total-card">
-  <div class="lab">Total carbon emissions</div>
-  <div><span class="num">${tCO2e.toFixed(2)}</span><span class="unit">tCO₂e</span></div>
+  @page { size: letter; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { color: #14130f; font-family: "DM Sans", system-ui, sans-serif; font-size: 9.5pt; line-height: 1.5; }
+  .page { padding: 0.36in 0.6in 0.08in; }
+  .masthead { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10pt; border-bottom: 1pt solid #14130f; }
+  .logos { display: flex; align-items: center; gap: 10pt; }
+  .logos img { height: 26pt; width: auto; }
+  .doc-label { text-align: right; font-size: 8.5pt; color: #6a675f; line-height: 1.4; }
+  .doc-label b { display: block; color: #14130f; font-family: "Inter", sans-serif; font-weight: 700; font-size: 9pt; letter-spacing: 0.02em; text-transform: uppercase; }
+  h1 { font-family: "Inter", sans-serif; font-weight: 800; font-size: 23pt; line-height: 1.08; letter-spacing: -0.03em; margin: 10pt 0 2pt; }
+  .meta { color: #6a675f; font-size: 10pt; }
+  h2 { font-family: "Inter", sans-serif; font-weight: 700; font-size: 11.5pt; letter-spacing: -0.01em; margin: 10pt 0 4pt; display: flex; align-items: center; gap: 8pt; }
+  h2::before { content: ""; width: 8pt; height: 8pt; border-radius: 2pt; background: #3b7a55; display: inline-block; }
+  .summary { font-size: 9.6pt; line-height: 1.5; margin: 0; }
+  .summary b { font-weight: 600; }
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1pt solid #e7e3d9; border-bottom: 1pt solid #e7e3d9; margin-top: 12pt; }
+  .fig { padding: 7pt 10pt 7pt 0; }
+  .fig + .fig { padding-left: 10pt; border-left: 1pt solid #e7e3d9; }
+  .fig .k { font-size: 8.5pt; color: #6a675f; }
+  .fig .v { font-family: "Inter", sans-serif; font-weight: 800; font-size: 17pt; letter-spacing: -0.03em; line-height: 1.1; margin-top: 2pt; white-space: nowrap; }
+  .fig .u { font-size: 8.5pt; color: #6a675f; }
+  .fig.hl .v { color: #3b7a55; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  th { text-align: left; font-weight: 500; color: #6a675f; font-size: 8.5pt; padding: 0 0 6pt; border-bottom: 1pt solid #14130f; }
+  td { padding: 3pt 0; border-bottom: 1pt solid #e7e3d9; vertical-align: middle; }
+  .num { text-align: right; white-space: nowrap; }
+  .bar { width: 38%; padding-right: 14pt; }
+  .bar div { height: 6pt; border-radius: 99pt; background: #efebe1; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #3b7a55; border-radius: 99pt; }
+  tr.total td { font-weight: 600; border-bottom: 0; border-top: 1pt solid #14130f; }
+  tr.you td { background: #e2efad; font-weight: 600; }
+  td .sub { font-size: 7pt; line-height: 1.25; color: #6a675f; font-weight: 400; }
+  .cols table td:first-child { width: 58%; }
+  tr.you td { padding-left: 4pt; padding-right: 4pt; }
+  td.tag { font-size: 8pt; font-weight: 600; color: #3b7a55; }
+  .bm-note { font-size: 7.5pt; color: #6a675f; margin-top: 4pt; line-height: 1.4; }
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { position: relative; padding: 4pt 0 4pt 24pt; font-size: 8.8pt; line-height: 1.45; border-bottom: 1pt solid #e7e3d9; counter-increment: s; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 4pt; width: 16pt; height: 16pt; border-radius: 99pt; background: #c9e36b; font-family: "Inter", sans-serif; font-weight: 700; font-size: 8.5pt; display: grid; place-items: center; }
+  .steps b { display: block; font-weight: 600; }
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 18pt; font-size: 7.8pt; line-height: 1.45; color: #2f2d28; }
+  .about h3 { font-family: "Inter", sans-serif; font-weight: 700; font-size: 8.5pt; margin: 0 0 2pt; color: #14130f; }
+  .about p { margin: 0; }
+  .foot { margin-top: 6pt; padding-top: 5pt; border-top: 1pt solid #e7e3d9; display: flex; justify-content: space-between; font-size: 8pt; color: #6a675f; }
+  .keep { break-inside: avoid; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22pt; align-items: start; }
+  .cols table { font-size: 8.5pt; }
+</style></head><body><div class="page">
+<div class="masthead">
+  <div class="logos">${logos}</div>
+  <div class="doc-label"><b>Event Carbon Report</b>Prepared ${today}</div>
 </div>
-<div class="stat-row">
-  <div class="stat"><div class="k">Per attendee</div><div class="v">${perAtt.toFixed(2)} kgCO₂e</div></div>
-  <div class="stat"><div class="k">Benchmark band</div><div class="v"><span class="band">${b.name}</span></div></div>
-  <div class="stat"><div class="k">Waste diversion</div><div class="v">${r.divRate}%</div></div>
+
+<h1>${name}</h1>
+<div class="meta">${dateStr ? dateStr + ' · ' : ''}${SIZE_LABELS[state.size].replace(/^./, ch => ch.toUpperCase())} event · ${(r.att || 0).toLocaleString()} attendees</div>
+
+<h2>Summary</h2>
+<p class="summary">${summary}</p>
+
+<div class="figures">
+  <div class="fig hl"><div class="k">Total emissions</div><div class="v">${tCO2e.toFixed(2)}</div><div class="u">tonnes CO₂e</div></div>
+  <div class="fig"><div class="k">Per attendee</div><div class="v">${perAtt.toFixed(2)}</div><div class="u">kg CO₂e per person</div></div>
+  <div class="fig"><div class="k">Benchmark band</div><div class="v">${awaiting ? '—' : b.name}</div><div class="u">${awaiting ? 'Awaiting inputs' : 'Per-attendee emissions'}</div></div>
+  <div class="fig"><div class="k">Waste diversion</div><div class="v">${r.divRate}%</div><div class="u">Goal: 90% or higher</div></div>
 </div>
-<h2>Category breakdown</h2>
+
+<div class="keep">
+<h2>Where emissions come from</h2>
 <table>
-${cats.map(c => {
-  const pct = tot > 0 ? Math.round(Math.max(0,c.v)/tot * 100) : 0;
-  return `<tr><td>${c.n}</td><td class="bar"><div><i style="width:${pct}%"></i></div></td><td class="pct">${pct}%</td><td style="text-align:right;color:#6a675f">${(c.v/1000).toFixed(3)} tCO₂e</td></tr>`;
-}).join('')}
+  <tr><th>Category</th><th>Share of total</th><th class="num">%</th><th class="num">tCO₂e</th></tr>
+  ${ranked.map(c => `<tr><td>${c.n}</td><td class="bar"><div><i style="width:${c.pct}%"></i></div></td><td class="num">${c.pct}%</td><td class="num">${(c.v/1000).toFixed(3)}</td></tr>`).join('')}
+  <tr class="total"><td>Total</td><td></td><td class="num">100%</td><td class="num">${tCO2e.toFixed(3)}</td></tr>
 </table>
-<div class="interpret"><b>${b.name === 'Awaiting inputs' ? 'Add inputs to see how you compare.' : 'Your event sits in the ' + b.name + ' band — ' + b.say + '.'}</b><br/>For most NYC events, anything under 0.40 kgCO₂e per attendee places you in the greener half of comparable events. The fastest path lower is usually transportation, then food, then waste.</div>
-<div class="footer">
-  Methodology pinned to <b>Calculator v1.0</b>. Emission factors from EPA 2025, NYC Local Law 97 (2024–2029), WRI Cool Food Pledge, Arup, Winnipeg embodied-carbon dataset, and TRACE / isla 2025 (European reference, n=954). Benchmark is European, not NYC-specific. Generated ${new Date().toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'})}.
 </div>
-<script>window.onload = () => setTimeout(() => window.print(), 250);<\/script>
+
+<div class="cols">
+<div class="keep">
+<h2>How this event compares</h2>
+<table>
+  <tr><th>Band</th><th>kg CO₂e / attendee</th><th class="num"></th></tr>
+  ${BANDS.map(([n, range, d]) => `<tr class="${!awaiting && n === b.name ? 'you' : ''}"><td>${n}<div class="sub">${d}</div></td><td>${range}</td><td class="num tag">${!awaiting && n === b.name ? 'This event' : ''}</td></tr>`).join('')}
+</table>
+<div class="bm-note">Benchmark based on the TRACE / isla 2025 dataset of 954 European events. NYC-specific bands will be added once DSNY event data is available.</div>
+</div>
+
+${steps.length ? `<div class="keep"><h2>Recommended next steps</h2><ol class="steps">${steps.map(st => `<li><b>${st.t}</b>${st.d}</li>`).join('')}</ol></div>` : ''}
+</div>
+
+<div class="keep">
+<h2>About this estimate</h2>
+<div class="about">
+  <div><h3>What tCO₂e means</h3><p>Carbon dioxide equivalent (CO₂e) combines all greenhouse gases from an event into one number. One tonne of CO₂e is about the same as driving a typical car 2,500 miles.</p></div>
+  <div><h3>How it was calculated</h3><p>Estimates use emission factors from EPA 2025, NYC Local Law 97, WRI Cool Food Pledge, Arup and the Winnipeg embodied-carbon dataset. Categories left blank count as zero, so the total is a minimum estimate.</p></div>
+</div>
+</div>
+
+<div class="foot"><span>NYC Sustainable Events Carbon Calculator</span><span>Good Clean Fun · NYC Department of Sanitation</span></div>
+</div>
+<script>
+  const go = () => setTimeout(() => window.print(), 300);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else window.onload = go;
+<\/script>
 </body></html>`);
     win.document.close();
     toast('✓ Report opened — use Save as PDF');
