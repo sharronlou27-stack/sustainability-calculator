@@ -15,17 +15,28 @@
     --ink:       #14130f;
     --ink-2:     #2f2d28;
     --ink-3:     #6a675f;
-    --ink-4:     #a09c92;
+    --ink-4:     #6d6a63;
     --rule:      #e7e3d9;
     --rule-2:    #efebe1;
 
     --leaf:      #c9e36b;             /* primary lime accent (Hers-style) */
     --leaf-deep: #b6d255;
     --leaf-soft: #e2efad;
+    --leaf-on-brand: #eff7d3;         /* AA-contrast leaf text/icons on --brand */
     --forest:    #1a2e1a;             /* dark green for results card */
     --forest-2:  #233f24;
     --moss:      #4a7a3a;
     --clay:      #c66a3a;
+    --clay-text: #a65931;             /* AA-contrast clay text on #faf0e6 */
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -147,7 +158,7 @@
     background: var(--brand);
     color: #fff;
   }
-  .tab.on .ix { color: var(--leaf); }
+  .tab.on .ix { color: var(--leaf-on-brand); }
   .tab:not(.on):hover { color: var(--ink); }
 
   /* ---------- unit toggle ---------- */
@@ -300,15 +311,24 @@
     display: inline-block;
     width: 14px; height: 14px;
     border: 1px solid var(--ink-4);
+    background: transparent;
+    padding: 0;
+    margin-left: 4px;
     color: var(--ink-3);
     border-radius: 999px;
     text-align: center;
     line-height: 12px;
+    font: inherit;
     font-size: 9px;
-    margin-left: 4px;
     cursor: pointer;
     vertical-align: 1px;
     position: relative;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field > label.ext .info:focus-visible, .name .info:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
   .info-popover {
     position: fixed;
@@ -477,7 +497,7 @@
   .estbtn:hover { border-style: solid; color: var(--ink); }
   .est-tag {
     display: none;
-    font-size: 11px; color: var(--clay);
+    font-size: 11px; color: var(--clay-text);
     background: #faf0e6; border: 1px solid #e8c9a8;
     padding: 2px 8px; border-radius: 999px;
     margin-left: 8px;
@@ -714,6 +734,7 @@
     align-self: start;
     min-width: 0;
   }
+  .results:focus { outline: none; }
   .results .res-top { grid-area: top; }
   .results .res-mid { grid-area: mid; }
   .results .breakdown { grid-area: bd; }
@@ -729,7 +750,7 @@
   .res-top .eyebrow {
     font-family: "DM Sans", system-ui, sans-serif;
     font-weight: 500;
-    color: var(--leaf);
+    color: var(--leaf-on-brand);
     font-size: 12px;
     margin-bottom: 4px;
     letter-spacing: 0;
@@ -745,9 +766,9 @@
   .info-btn {
     width: 22px; height: 22px;
     border-radius: 999px;
-    border: 1px solid var(--leaf);
+    border: 1px solid var(--leaf-on-brand);
     background: transparent;
-    color: var(--leaf);
+    color: var(--leaf-on-brand);
     font-family: "Fraunces", serif;
     font-weight: 600;
     font-size: 12px;
@@ -772,7 +793,7 @@
   .res-top .unit {
     font-family: "DM Sans", system-ui, sans-serif;
     font-weight: 500;
-    color: var(--leaf);
+    color: var(--leaf-on-brand);
     font-size: 15px;
     padding-bottom: 6px;
   }
@@ -1111,24 +1132,24 @@
     <!-- LEFT: tabbed inputs -->
     <div>
       <!-- tabs -->
-      <nav class="tabs" role="tablist" id="tabs">
-        <button class="tab on" data-tab="setup"><span class="ix">01</span>Setup</button>
-        <button class="tab" data-tab="trans"><span class="ix">02</span>Transportation</button>
-        <button class="tab" data-tab="food"><span class="ix">03</span>Food &amp; Drink</button>
-        <button class="tab" data-tab="waste"><span class="ix">04</span>Waste &amp; Reuse</button>
-        <button class="tab" data-tab="energy"><span class="ix">05</span>Energy</button>
-        <button class="tab" data-tab="venue"><span class="ix">06</span>Venue &amp; Material</button>
+      <nav class="tabs" role="tablist" id="tabs" aria-label="Calculator sections">
+        <button class="tab on" data-tab="setup" id="tab-setup" role="tab" aria-selected="true" aria-controls="panel-setup" tabindex="0"><span class="ix">01</span>Setup</button>
+        <button class="tab" data-tab="trans" id="tab-trans" role="tab" aria-selected="false" aria-controls="panel-trans" tabindex="-1"><span class="ix">02</span>Transportation</button>
+        <button class="tab" data-tab="food" id="tab-food" role="tab" aria-selected="false" aria-controls="panel-food" tabindex="-1"><span class="ix">03</span>Food &amp; Drink</button>
+        <button class="tab" data-tab="waste" id="tab-waste" role="tab" aria-selected="false" aria-controls="panel-waste" tabindex="-1"><span class="ix">04</span>Waste &amp; Reuse</button>
+        <button class="tab" data-tab="energy" id="tab-energy" role="tab" aria-selected="false" aria-controls="panel-energy" tabindex="-1"><span class="ix">05</span>Energy</button>
+        <button class="tab" data-tab="venue" id="tab-venue" role="tab" aria-selected="false" aria-controls="panel-venue" tabindex="-1"><span class="ix">06</span>Venue &amp; Material</button>
       </nav>
 
       <!-- ====== SETUP ====== -->
-      <section class="panel on" data-panel="setup">
+      <section class="panel on" data-panel="setup" id="panel-setup" role="tabpanel" aria-labelledby="tab-setup">
         <div class="panel-head">
           <div class="panel-head-top">
             <h2>Event setup</h2>
             <div class="unit-toggle" id="unit-toggle">
               <span class="ut-label">Units:</span>
-              <button class="utog on" id="utog-us">US</button>
-              <button class="utog" id="utog-metric">Metric</button>
+              <button class="utog on" id="utog-us" aria-pressed="true">US</button>
+              <button class="utog" id="utog-metric" aria-pressed="false">Metric</button>
             </div>
           </div>
           <p>Enter your event details to calculate its estimated carbon footprint. All inputs should reflect totals across the entire event, not a single day. Skip anything that doesn't apply.</p>
@@ -1136,14 +1157,14 @@
 
         <div class="row two">
           <div class="field">
-            <label class="ext">Event name</label>
+            <label class="ext" for="evt-name">Event name</label>
             <div class="input">
               <span class="float">Name</span>
               <input id="evt-name" type="text" placeholder="Sunset Park Block Party" />
             </div>
           </div>
           <div class="field">
-            <label class="ext">Event date</label>
+            <label class="ext" for="evt-date">Event date</label>
             <div class="input">
               <span class="float">Date</span>
               <input id="evt-date" type="date" />
@@ -1153,7 +1174,7 @@
 
         <div class="row two">
           <div class="field" id="field-attendees">
-            <label class="ext">Number of attendees <span class="req">required</span> <span class="info" title="Used in every per-person metric.">i</span><span class="est-tag">Using estimate</span></label>
+            <label class="ext" for="evt-attendees">Number of attendees <span class="req">required</span> <button type="button" class="info" aria-label="Used in every per-person metric.">i</button><span class="est-tag">Using estimate</span></label>
             <div class="input with-suffix">
               <span class="float">People</span>
               <input id="evt-attendees" type="number" min="0" inputmode="numeric" placeholder="0" />
@@ -1161,7 +1182,7 @@
             </div>
           </div>
           <div class="field" id="field-area">
-            <label class="ext">Venue area</label>
+            <label class="ext" for="evt-area">Venue area</label>
             <div class="input with-suffix">
               <span class="float">Area</span>
               <input id="evt-area" type="number" min="0" inputmode="numeric" placeholder="0" />
@@ -1172,21 +1193,21 @@
 
         <div class="row">
           <div class="field">
-            <label class="ext">Event type <span class="req">required</span><br><span class="opt" style="display:block;margin-left:0;margin-top:2px;">determines default travel distance &amp; what's relevant</span></label>
-            <div class="size-pills" id="size-pills">
-              <button class="size-pill on" data-size="community">
+            <label class="ext" id="event-type-label">Event type <span class="req">required</span><br><span class="opt" style="display:block;margin-left:0;margin-top:2px;">determines default travel distance &amp; what's relevant</span></label>
+            <div class="size-pills" id="size-pills" role="radiogroup" aria-labelledby="event-type-label">
+              <button class="size-pill on" data-size="community" role="radio" aria-checked="true" tabindex="0">
                 <div class="label"><b>Community</b></div>
                 <div class="desc">Block party, school fair, farmers' market &mdash; mostly walk/bike, NYC residents.</div>
               </button>
-              <button class="size-pill" data-size="urban">
+              <button class="size-pill" data-size="urban" role="radio" aria-checked="false" tabindex="-1">
                 <div class="label"><b>Urban / Local</b></div>
                 <div class="desc">Parade, brand activation, neighborhood festival &mdash; metro-area attendance.</div>
               </button>
-              <button class="size-pill" data-size="domestic">
+              <button class="size-pill" data-size="domestic" role="radio" aria-checked="false" tabindex="-1">
                 <div class="label"><b>Large Domestic</b></div>
                 <div class="desc">Multi-day festival, conference, concert &mdash; out-of-region attendance.</div>
               </button>
-              <button class="size-pill" data-size="international">
+              <button class="size-pill" data-size="international" role="radio" aria-checked="false" tabindex="-1">
                 <div class="label"><b>International</b></div>
                 <div class="desc">Global summit or marquee festival with significant air travel.</div>
               </button>
@@ -1196,7 +1217,7 @@
       </section>
 
       <!-- ====== TRANSPORTATION ====== -->
-      <section class="panel" data-panel="trans">
+      <section class="panel" data-panel="trans" id="panel-trans" role="tabpanel" aria-labelledby="tab-trans">
         <div class="panel-head">
           <div class="panel-head-top"><h2>Transportation</h2></div>
           <p>Usually the largest piece of an event's footprint. Enter totals across all days of the event.</p>
@@ -1204,7 +1225,7 @@
 
         <div class="row two">
           <div class="field">
-            <label class="ext">Round-trip distance per attendee</label>
+            <label class="ext" for="rt-dist">Round-trip distance per attendee</label>
             <div class="input with-suffix">
               <span class="float">Distance</span>
               <input id="rt-dist" type="number" min="0" value="10" />
@@ -1212,7 +1233,7 @@
             </div>
           </div>
           <div class="field">
-            <label class="ext">Delivery trips <span class="info" title="Round-trip deliveries: supplies, equipment, catering. No attendee multiplier.">i</span></label>
+            <label class="ext" for="trips">Delivery trips <button type="button" class="info" aria-label="Round-trip deliveries: supplies, equipment, catering. No attendee multiplier.">i</button></label>
             <div class="input with-suffix">
               <span class="float">Round-trips</span>
               <input id="trips" type="number" min="0" value="1" />
@@ -1221,38 +1242,38 @@
           </div>
         </div>
 
-        <label class="ext" style="margin-top:22px;margin-bottom:6px;display:block;">Transportation mode split <span class="opt" style="display:inline;margin-left:4px;font-size:11px;color:var(--ink-3);">(Share of attendees by transport type)</span></label>
-        <div class="mode-grid">
+        <label class="ext" id="mode-split-label" style="margin-top:22px;margin-bottom:6px;display:block;">Transportation mode split <span class="opt" style="display:inline;margin-left:4px;font-size:11px;color:var(--ink-3);">(Share of attendees by transport type)</span></label>
+        <div class="mode-grid" role="group" aria-labelledby="mode-split-label">
           <div class="mode-row">
-            <div class="nm">Car<small>0.297 kg/p-mi</small></div>
-            <input type="range" min="0" max="100" value="34" data-mode="car" />
+            <div class="nm" id="mode-car-name">Car<small>0.297 kg/p-mi</small></div>
+            <input type="range" min="0" max="100" value="34" data-mode="car" id="mode-car" aria-labelledby="mode-car-name" aria-valuetext="34%" />
             <div class="pct"><span data-modeval="car">34</span>%</div>
           </div>
           <div class="mode-row">
-            <div class="nm">Transit<small>0.093 kg/p-mi</small></div>
-            <input type="range" min="0" max="100" value="17" data-mode="transit" />
+            <div class="nm" id="mode-transit-name">Transit<small>0.093 kg/p-mi</small></div>
+            <input type="range" min="0" max="100" value="17" data-mode="transit" id="mode-transit" aria-labelledby="mode-transit-name" aria-valuetext="17%" />
             <div class="pct"><span data-modeval="transit">17</span>%</div>
           </div>
           <div class="mode-row">
-            <div class="nm">Bus<small>0.066 kg/p-mi</small></div>
-            <input type="range" min="0" max="100" value="5" data-mode="bus" />
+            <div class="nm" id="mode-bus-name">Bus<small>0.066 kg/p-mi</small></div>
+            <input type="range" min="0" max="100" value="5" data-mode="bus" id="mode-bus" aria-labelledby="mode-bus-name" aria-valuetext="5%" />
             <div class="pct"><span data-modeval="bus">5</span>%</div>
           </div>
           <div class="mode-row">
-            <div class="nm">Walk / bike<small>zero-emission</small></div>
-            <input type="range" min="0" max="100" value="44" data-mode="walk" />
+            <div class="nm" id="mode-walk-name">Walk / bike<small>zero-emission</small></div>
+            <input type="range" min="0" max="100" value="44" data-mode="walk" id="mode-walk" aria-labelledby="mode-walk-name" aria-valuetext="44%" />
             <div class="pct"><span data-modeval="walk">44</span>%</div>
           </div>
           <div class="mode-row air">
-            <div class="nm">Air <small>long-haul 0.163 kg/p-mi</small></div>
-            <input type="range" min="0" max="100" value="0" data-mode="air" />
+            <div class="nm" id="mode-air-name">Air <small>long-haul 0.163 kg/p-mi</small></div>
+            <input type="range" min="0" max="100" value="0" data-mode="air" id="mode-air" aria-labelledby="mode-air-name" aria-valuetext="0%" />
             <div class="pct"><span data-modeval="air">0</span>%</div>
           </div>
         </div>
       </section>
 
       <!-- ====== FOOD ====== -->
-      <section class="panel" data-panel="food">
+      <section class="panel" data-panel="food" id="panel-food" role="tabpanel" aria-labelledby="tab-food">
         <div class="panel-head">
           <div class="panel-head-top"><h2>Food &amp; Drink</h2></div>
           <p>Enter the total number of meals served in each category across all days of the event.</p>
@@ -1260,7 +1281,7 @@
 
         <div class="row two">
           <div class="field">
-            <label class="ext">Plant-based meals <span class="info" title="0.9 kg CO₂e per meal">i</span></label>
+            <label class="ext" for="pb">Plant-based meals <button type="button" class="info" aria-label="0.9 kg CO₂e per meal">i</button></label>
             <div class="input with-suffix">
               <span class="float">Meals</span>
               <input id="pb" type="number" min="0" value="0" />
@@ -1268,7 +1289,7 @@
             </div>
           </div>
           <div class="field">
-            <label class="ext">Average / mixed meals <span class="info" title="6.6 kg CO₂e per meal">i</span></label>
+            <label class="ext" for="mx">Average / mixed meals <button type="button" class="info" aria-label="6.6 kg CO₂e per meal">i</button></label>
             <div class="input with-suffix">
               <span class="float">Meals</span>
               <input id="mx" type="number" min="0" value="0" />
@@ -1279,7 +1300,7 @@
 
         <div class="row">
           <div class="field">
-            <label class="ext">Meat-heavy meals <span class="info" title="15 kg CO₂e per meal (e.g. beef-based)">i</span></label>
+            <label class="ext" for="mh">Meat-heavy meals <button type="button" class="info" aria-label="15 kg CO₂e per meal (e.g. beef-based)">i</button></label>
             <div class="input with-suffix">
               <span class="float">Meals</span>
               <input id="mh" type="number" min="0" value="0" />
@@ -1290,7 +1311,7 @@
       </section>
 
       <!-- ====== WASTE ====== -->
-      <section class="panel" data-panel="waste">
+      <section class="panel" data-panel="waste" id="panel-waste" role="tabpanel" aria-labelledby="tab-waste">
         <div class="panel-head">
           <div class="panel-head-top"><h2>Waste &amp; Reuse</h2></div>
           <p>Enter the total weight of waste in each category across all days of the event. Skip any category you don't have data for.</p>
@@ -1298,7 +1319,7 @@
 
         <div class="row two">
           <div class="field">
-            <label class="ext">Landfilled <span class="info" title="Trash sent to landfill — the highest-emission category. 0.497 kg CO₂e per lb.">i</span></label>
+            <label class="ext" for="w-land">Landfilled <button type="button" class="info" aria-label="Trash sent to landfill — the highest-emission category. 0.497 kg CO₂e per lb.">i</button></label>
             <div class="input with-suffix">
               <span class="float">Weight</span>
               <input id="w-land" type="number" min="0" value="0" />
@@ -1306,7 +1327,7 @@
             </div>
           </div>
           <div class="field">
-            <label class="ext">Recycled <span class="info" title="Materials sent to a recycling facility. Much lower emissions than landfill — 0.006 kg CO₂e per lb.">i</span></label>
+            <label class="ext" for="w-rec">Recycled <button type="button" class="info" aria-label="Materials sent to a recycling facility. Much lower emissions than landfill — 0.006 kg CO₂e per lb.">i</button></label>
             <div class="input with-suffix">
               <span class="float">Weight</span>
               <input id="w-rec" type="number" min="0" value="0" />
@@ -1317,7 +1338,7 @@
 
         <div class="row two">
           <div class="field">
-            <label class="ext">Composted <span class="info" title="Organic waste sent to compost or anaerobic digestion. 0.11 kg CO₂e per lb.">i</span></label>
+            <label class="ext" for="w-comp">Composted <button type="button" class="info" aria-label="Organic waste sent to compost or anaerobic digestion. 0.11 kg CO₂e per lb.">i</button></label>
             <div class="input with-suffix">
               <span class="float">Weight</span>
               <input id="w-comp" type="number" min="0" value="0" />
@@ -1325,7 +1346,7 @@
             </div>
           </div>
           <div class="field">
-            <label class="ext">Donated / reused <span class="info" title="Food, materials, or equipment given away or repurposed rather than thrown out. No disposal emissions.">i</span></label>
+            <label class="ext" for="w-don">Donated / reused <button type="button" class="info" aria-label="Food, materials, or equipment given away or repurposed rather than thrown out. No disposal emissions.">i</button></label>
             <div class="input with-suffix">
               <span class="float">Weight</span>
               <input id="w-don" type="number" min="0" value="0" />
@@ -1337,7 +1358,7 @@
       </section>
 
       <!-- ====== ENERGY ====== -->
-      <section class="panel" data-panel="energy">
+      <section class="panel" data-panel="energy" id="panel-energy" role="tabpanel" aria-labelledby="tab-energy">
         <div class="panel-head">
           <div class="panel-head-top"><h2>Energy</h2></div>
           <p>Enter totals across all days of the event. If you can't get utility data from the venue, click "I don't know" for an estimate based on your event size. Skip any energy sources that are not applicable or unknown.</p>
@@ -1345,7 +1366,7 @@
 
         <div class="row two">
           <div class="field" id="field-grid">
-            <label class="ext">Grid electricity <span class="info" title="NYC LL97 coefficient 2024–2029: 0.289 kg/kWh">i</span><span class="est-tag">Using estimate</span></label>
+            <label class="ext" for="e-grid">Grid electricity <button type="button" class="info" aria-label="NYC LL97 coefficient 2024–2029: 0.289 kg/kWh">i</button><span class="est-tag">Using estimate</span></label>
             <div class="input with-suffix">
               <span class="float">Energy</span>
               <input id="e-grid" type="number" min="0" value="0" />
@@ -1354,7 +1375,7 @@
             <button class="estbtn" data-target="e-grid" data-est="50" data-field="field-grid">I don't know &mdash; use 50 kWh</button>
           </div>
           <div class="field">
-            <label class="ext">On-site renewable (solar/battery)</label>
+            <label class="ext" for="e-ren">On-site renewable (solar/battery)</label>
             <div class="input with-suffix">
               <span class="float">Energy</span>
               <input id="e-ren" type="number" min="0" value="0" />
@@ -1365,7 +1386,7 @@
 
         <div class="row two">
           <div class="field">
-            <label class="ext">Generator diesel</label>
+            <label class="ext" for="e-diesel">Generator diesel</label>
             <div class="input with-suffix">
               <span class="float">Volume</span>
               <input id="e-diesel" type="number" min="0" value="0" />
@@ -1373,7 +1394,7 @@
             </div>
           </div>
           <div class="field">
-            <label class="ext">B20 biodiesel <span class="info" title="B20 = 20% biodiesel blend with petroleum diesel">i</span></label>
+            <label class="ext" for="e-b20">B20 biodiesel <button type="button" class="info" aria-label="B20 = 20% biodiesel blend with petroleum diesel">i</button></label>
             <div class="input with-suffix">
               <span class="float">Volume</span>
               <input id="e-b20" type="number" min="0" value="0" />
@@ -1384,7 +1405,7 @@
       </section>
 
       <!-- ====== VENUE ====== -->
-      <section class="panel" data-panel="venue">
+      <section class="panel" data-panel="venue" id="panel-venue" role="tabpanel" aria-labelledby="tab-venue">
         <div class="panel-head">
           <div class="panel-head-top"><h2>Venue &amp; Material</h2></div>
           <p>For temporary structures, signage, cups, and packaging across the full event. Only fill in what applies to your event.</p>
@@ -1392,7 +1413,7 @@
 
         <div class="row two">
           <div class="field">
-            <label class="ext">Single-use cups</label>
+            <label class="ext" for="m-cups">Single-use cups</label>
             <div class="input with-suffix">
               <span class="float">Quantity</span>
               <input id="m-cups" type="number" min="0" value="0" />
@@ -1400,7 +1421,7 @@
             </div>
           </div>
           <div class="field">
-            <label class="ext">Single-use plastic packaging</label>
+            <label class="ext" for="m-pkg">Single-use plastic packaging</label>
             <div class="input with-suffix">
               <span class="float">Mass</span>
               <input id="m-pkg" type="number" min="0" value="0" />
@@ -1420,7 +1441,7 @@
 
         <div class="row two">
           <div class="field">
-            <label class="ext">Recycled steel <span class="info" title="0.88 kg CO₂e/kg — lower than virgin steel (1.77).">i</span></label>
+            <label class="ext" for="m-recy-steel">Recycled steel <button type="button" class="info" aria-label="0.88 kg CO₂e/kg — lower than virgin steel (1.77).">i</button></label>
             <div class="input with-suffix">
               <span class="float">Mass</span>
               <input id="m-recy-steel" type="number" min="0" value="0" />
@@ -1428,7 +1449,7 @@
             </div>
           </div>
           <div class="field">
-            <label class="ext">Timber / glulam <span class="info" title="0.28 kg CO₂e/kg">i</span></label>
+            <label class="ext" for="m-timber">Timber / glulam <button type="button" class="info" aria-label="0.28 kg CO₂e/kg">i</button></label>
             <div class="input with-suffix">
               <span class="float">Mass</span>
               <input id="m-timber" type="number" min="0" value="0" />
@@ -1439,7 +1460,7 @@
 
         <div class="row two">
           <div class="field">
-            <label class="ext">Steel <span class="info" title="1.77 kg CO₂e/kg">i</span></label>
+            <label class="ext" for="m-steel">Steel <button type="button" class="info" aria-label="1.77 kg CO₂e/kg">i</button></label>
             <div class="input with-suffix">
               <span class="float">Mass</span>
               <input id="m-steel" type="number" min="0" value="0" />
@@ -1447,7 +1468,7 @@
             </div>
           </div>
           <div class="field">
-            <label class="ext">Aluminium <span class="info" title="8.14 kg CO₂e/kg">i</span></label>
+            <label class="ext" for="m-alum">Aluminium <button type="button" class="info" aria-label="8.14 kg CO₂e/kg">i</button></label>
             <div class="input with-suffix">
               <span class="float">Mass</span>
               <input id="m-alum" type="number" min="0" value="0" />
@@ -1458,7 +1479,7 @@
 
         <div class="row two">
           <div class="field">
-            <label class="ext">Certified compostable packaging <span class="info" title="Lower-impact alternative to single-use plastic. 1.0 kg CO₂e/kg.">i</span></label>
+            <label class="ext" for="m-compost-pkg">Certified compostable packaging <button type="button" class="info" aria-label="Lower-impact alternative to single-use plastic. 1.0 kg CO₂e/kg.">i</button></label>
             <div class="input with-suffix">
               <span class="float">Mass</span>
               <input id="m-compost-pkg" type="number" min="0" value="0" />
@@ -1466,7 +1487,7 @@
             </div>
           </div>
           <div class="field">
-            <label class="ext">Recycled aluminium <span class="info" title="2.01 kg CO₂e/kg — significantly lower than virgin aluminium (8.14).">i</span></label>
+            <label class="ext" for="m-recy-alum">Recycled aluminium <button type="button" class="info" aria-label="2.01 kg CO₂e/kg — significantly lower than virgin aluminium (8.14).">i</button></label>
             <div class="input with-suffix">
               <span class="float">Mass</span>
               <input id="m-recy-alum" type="number" min="0" value="0" />
@@ -1477,7 +1498,7 @@
 
         <div class="row">
           <div class="field">
-            <label class="ext">Packaging eliminated <span class="info" title="Enter the weight of single-use packaging you avoided or replaced with reusables. This offsets some of your total emissions.">i</span></label>
+            <label class="ext" for="m-elim">Packaging eliminated <button type="button" class="info" aria-label="Enter the weight of single-use packaging you avoided or replaced with reusables. This offsets some of your total emissions.">i</button></label>
             <div class="input with-suffix">
               <span class="float">Mass avoided</span>
               <input id="m-elim" type="number" min="0" value="0" />
@@ -1504,7 +1525,7 @@
     </div>
 
     <!-- RIGHT: results card -->
-    <aside class="results empty" id="results">
+    <aside class="results empty" id="results" tabindex="-1" aria-label="Your event's footprint results">
 
       <div class="results-empty"></div>
 
@@ -1692,7 +1713,12 @@
 
   // ---------- tab switching ----------
   function switchTab(name) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
+    document.querySelectorAll('.tab').forEach(t => {
+      const selected = t.dataset.tab === name;
+      t.classList.toggle('on', selected);
+      t.setAttribute('aria-selected', String(selected));
+      t.tabIndex = selected ? 0 : -1;
+    });
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.panel === name));
     // collapse venue advanced section on every tab switch
     const advBody = document.getElementById('venue-advanced-body');
@@ -1729,6 +1755,19 @@
   }
   document.querySelectorAll('.tab').forEach(t => {
     t.addEventListener('click', () => switchTab(t.dataset.tab));
+    t.addEventListener('keydown', e => {
+      const i = TAB_ORDER.indexOf(t.dataset.tab);
+      let next = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = TAB_ORDER[(i + 1) % TAB_ORDER.length];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = TAB_ORDER[(i - 1 + TAB_ORDER.length) % TAB_ORDER.length];
+      else if (e.key === 'Home') next = TAB_ORDER[0];
+      else if (e.key === 'End') next = TAB_ORDER[TAB_ORDER.length - 1];
+      if (next) {
+        e.preventDefault();
+        switchTab(next);
+        document.getElementById('tab-' + next).focus();
+      }
+    });
   });
   document.getElementById('prev-tab').addEventListener('click', () => {
     const cur = document.querySelector('.tab.on').dataset.tab;
@@ -1746,13 +1785,34 @@
 
 
   // ---------- size pills ----------
+  function selectSizePill(p) {
+    const pills = Array.from(document.querySelectorAll('.size-pill'));
+    pills.forEach(x => {
+      const selected = x === p;
+      x.classList.toggle('on', selected);
+      x.setAttribute('aria-checked', String(selected));
+      x.tabIndex = selected ? 0 : -1;
+    });
+    state.size = p.dataset.size;
+    const dist = SIZE_DEFAULTS[state.size].rtMi;
+    document.getElementById('rt-dist').value = state.units === 'us' ? dist : Math.round(dist * MI_TO_KM);
+    recalc();
+  }
   document.querySelectorAll('.size-pill').forEach(p => {
-    p.addEventListener('click', () => {
-      document.querySelectorAll('.size-pill').forEach(x => x.classList.toggle('on', x === p));
-      state.size = p.dataset.size;
-      const dist = SIZE_DEFAULTS[state.size].rtMi;
-      document.getElementById('rt-dist').value = state.units === 'us' ? dist : Math.round(dist * MI_TO_KM);
-      recalc();
+    p.addEventListener('click', () => selectSizePill(p));
+    p.addEventListener('keydown', e => {
+      const pills = Array.from(document.querySelectorAll('.size-pill'));
+      const i = pills.indexOf(p);
+      let next = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = pills[(i + 1) % pills.length];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = pills[(i - 1 + pills.length) % pills.length];
+      else if (e.key === 'Home') next = pills[0];
+      else if (e.key === 'End') next = pills[pills.length - 1];
+      if (next) {
+        e.preventDefault();
+        selectSizePill(next);
+        next.focus();
+      }
     });
   });
 
@@ -1796,6 +1856,7 @@
     // update displays
     MODE_KEYS.forEach(m => {
       document.querySelector(`[data-modeval=${m}]`).textContent = sliders[m].value;
+      sliders[m].setAttribute('aria-valuetext', sliders[m].value + '%');
     });
 
     return {
@@ -2023,6 +2084,7 @@
     document.getElementById('results').classList.remove('empty');
     renderResults();
     document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('results').focus();
     document.getElementById('calc-btn').innerHTML = 'Calculate &amp; update report &rarr;';
   });
 
@@ -2038,6 +2100,7 @@
     if (tCO2e < 0.5) return `${miles.toLocaleString()} miles driven`;
     return `${trees.toLocaleString()} tree-years to absorb`;
   }
+  let modalTrigger = null;
   function openModal() {
     const r = compute();
     const tCO2e = r.total / 1000;
@@ -2048,14 +2111,36 @@
     document.getElementById('m-size-name').textContent = SIZE_LABELS[state.size];
     const yourBand = band(perAtt).name;
     document.querySelectorAll('.bench-row').forEach(row => {
-      row.classList.toggle('is-yours', row.dataset.band === yourBand);
+      const isYours = row.dataset.band === yourBand;
+      row.classList.toggle('is-yours', isYours);
+      let marker = row.querySelector('.sr-only');
+      if (isYours) {
+        if (!marker) {
+          marker = document.createElement('span');
+          marker.className = 'sr-only';
+          row.appendChild(marker);
+        }
+        marker.textContent = ' (your range)';
+      } else if (marker) {
+        marker.remove();
+      }
     });
+    modalTrigger = document.activeElement;
     document.getElementById('info-modal').classList.add('on');
     document.getElementById('info-modal').setAttribute('aria-hidden', 'false');
+    setBackgroundInert(true);
+    document.getElementById('info-close').focus();
   }
   function closeModal() {
     document.getElementById('info-modal').classList.remove('on');
     document.getElementById('info-modal').setAttribute('aria-hidden', 'true');
+    setBackgroundInert(false);
+    if (modalTrigger) modalTrigger.focus();
+  }
+  function setBackgroundInert(on) {
+    const header = document.querySelector('header');
+    if (header) header.inert = on;
+    document.querySelectorAll('main > :not(#info-modal)').forEach(el => { el.inert = on; });
   }
   document.getElementById('info-open').addEventListener('click', openModal);
   document.getElementById('info-close').addEventListener('click', closeModal);
@@ -2355,6 +2440,8 @@ ${steps.length ? `<div class="keep"><h2>Recommended next steps</h2><ol class="st
     // update toggle button states
     document.getElementById('utog-us').classList.toggle('on', newUnits === 'us');
     document.getElementById('utog-metric').classList.toggle('on', newUnits === 'metric');
+    document.getElementById('utog-us').setAttribute('aria-pressed', String(newUnits === 'us'));
+    document.getElementById('utog-metric').setAttribute('aria-pressed', String(newUnits === 'metric'));
 
     recalc();
   }
@@ -2383,7 +2470,7 @@ ${steps.length ? `<div class="keep"><h2>Recommended next steps</h2><ol class="st
 
     function showTip(btn) {
       if (tip) tip.remove();
-      const text = btn.getAttribute('title') || btn.getAttribute('data-tip');
+      const text = btn.getAttribute('aria-label') || btn.getAttribute('title') || btn.getAttribute('data-tip');
       if (!text) return;
       tip = document.createElement('div');
       tip.className = 'info-popover';
@@ -2393,18 +2480,23 @@ ${steps.length ? `<div class="keep"><h2>Recommended next steps</h2><ol class="st
       tip.style.left = Math.min(r.left, window.innerWidth - 260) + 'px';
       tip.style.top = (r.bottom + 6) + 'px';
       current = btn;
+      current.setAttribute('aria-expanded', 'true');
     }
 
     function hideTip() {
+      if (current) current.setAttribute('aria-expanded', 'false');
       if (tip) { tip.remove(); tip = null; }
       current = null;
     }
 
     document.querySelectorAll('.info').forEach(btn => {
+      btn.setAttribute('aria-expanded', 'false');
       btn.addEventListener('click', e => {
         e.stopPropagation();
-        current === btn ? hideTip() : showTip(btn);
+        showTip(btn);
       });
+      btn.addEventListener('focus', () => showTip(btn));
+      btn.addEventListener('blur', hideTip);
     });
 
     document.addEventListener('click', hideTip);
