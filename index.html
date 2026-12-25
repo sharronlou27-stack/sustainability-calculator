@@ -201,6 +201,10 @@
     border-color: var(--ink-2);
     color: var(--ink-2);
   }
+  .utog:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
 
   /* ---------- panel inside left column ---------- */
   .panel { display: none; }
@@ -364,6 +368,13 @@
     font-weight: 600;
     margin-left: 4px;
     font-size: 11.5px;
+  }
+  .field.error .input { border-color: var(--clay-text); }
+  .field-error {
+    color: var(--clay-text);
+    font-size: 12px;
+    font-weight: 500;
+    margin: 6px 0 0;
   }
 
   .input {
@@ -1200,9 +1211,10 @@
             <label class="ext" for="evt-attendees">Number of attendees <span class="req">required</span> <button type="button" class="info" aria-label="Used in every per-person metric.">i</button><span class="est-tag">Using estimate</span></label>
             <div class="input with-suffix">
               <span class="float">People</span>
-              <input id="evt-attendees" type="number" min="0" inputmode="numeric" placeholder="0" />
+              <input id="evt-attendees" type="number" min="0" inputmode="numeric" placeholder="0" aria-describedby="attendees-error" />
               <span class="suffix">people</span>
             </div>
+            <p class="field-error" id="attendees-error" hidden>Enter the number of attendees to continue.</p>
           </div>
           <div class="field" id="field-area">
             <label class="ext" for="evt-area">Venue area</label>
@@ -1460,7 +1472,7 @@
           </div>
           <span class="vat-chevron"><span class="vat-chevron-text">Show</span><span class="vat-chevron-arrow"></span></span>
         </button>
-        <div class="venue-advanced-body" id="venue-advanced-body">
+        <div class="venue-advanced-body" id="venue-advanced-body" inert>
 
         <div class="row two">
           <div class="field">
@@ -1878,8 +1890,30 @@
 
   let visited = new Set(['setup']);
 
+  // ---------- required-field validation ----------
+  function validateAttendees(showError) {
+    const input = document.getElementById('evt-attendees');
+    const field = document.getElementById('field-attendees');
+    const error = document.getElementById('attendees-error');
+    const valid = input.value !== '' && Number(input.value) > 0;
+    if (showError) {
+      field.classList.toggle('error', !valid);
+      error.hidden = valid;
+      input.setAttribute('aria-invalid', String(!valid));
+    }
+    return valid;
+  }
+  document.getElementById('evt-attendees').addEventListener('input', () => {
+    if (validateAttendees(false)) validateAttendees(true);
+  });
+
   // ---------- tab switching ----------
   function switchTab(name) {
+    const setupIdx = TAB_ORDER.indexOf('setup');
+    if (TAB_ORDER.indexOf(name) > setupIdx && !validateAttendees(true)) {
+      name = 'setup';
+      document.getElementById('evt-attendees').focus();
+    }
     document.querySelectorAll('.tab').forEach(t => {
       const selected = t.dataset.tab === name;
       t.classList.toggle('on', selected);
@@ -1894,6 +1928,7 @@
     if (advBody && advBtn) {
       advBody.classList.remove('open');
       advBtn.setAttribute('aria-expanded', 'false');
+      advBody.inert = true;
       const lbl = advBtn.querySelector('.vat-chevron-text');
       if (lbl) lbl.textContent = 'Show';
     }
@@ -2625,6 +2660,7 @@ ${steps.length ? `<div class="keep"><h2>Recommended next steps</h2><ol class="st
       btn.addEventListener('click', () => {
         const open = body.classList.toggle('open');
         btn.setAttribute('aria-expanded', open);
+        body.inert = !open;
         const label = btn.querySelector('.vat-chevron-text');
         if (label) label.textContent = open ? 'Hide' : 'Show';
       });
