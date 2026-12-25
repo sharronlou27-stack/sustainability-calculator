@@ -2406,23 +2406,23 @@ ${steps.length ? `<div class="keep"><h2>Recommended next steps</h2><ol class="st
 
     if (toMetric) {
       // Setup: area ft² → m²
-      convertInput('area', FT2_TO_M2);
+      convertInput('evt-area', FT2_TO_M2);
       // Transportation: distance mi → km
       convertInput('rt-dist', MI_TO_KM);
       // Waste: lb → kg
-      ['w-gen','w-comp','w-recy','w-landf'].forEach(id => convertInput(id, LB_TO_KG));
+      ['w-land','w-rec','w-comp','w-don'].forEach(id => convertInput(id, LB_TO_KG));
       // Energy: gal → L
-      convertInput('diesel', GAL_TO_L);
-      convertInput('b20', GAL_TO_L);
+      convertInput('e-diesel', GAL_TO_L);
+      convertInput('e-b20', GAL_TO_L);
       // Venue materials: lb → kg
       ['m-timber','m-steel','m-alum','m-pkg','m-elim','m-recy-steel','m-compost-pkg','m-recy-alum'].forEach(id => convertInput(id, LB_TO_KG));
     } else {
       // metric → US
-      convertInput('area', 1 / FT2_TO_M2);
+      convertInput('evt-area', 1 / FT2_TO_M2);
       convertInput('rt-dist', 1 / MI_TO_KM);
-      ['w-gen','w-comp','w-recy','w-landf'].forEach(id => convertInput(id, 1 / LB_TO_KG));
-      convertInput('diesel', 1 / GAL_TO_L);
-      convertInput('b20', 1 / GAL_TO_L);
+      ['w-land','w-rec','w-comp','w-don'].forEach(id => convertInput(id, 1 / LB_TO_KG));
+      convertInput('e-diesel', 1 / GAL_TO_L);
+      convertInput('e-b20', 1 / GAL_TO_L);
       ['m-timber','m-steel','m-alum','m-pkg','m-elim','m-recy-steel','m-compost-pkg','m-recy-alum'].forEach(id => convertInput(id, 1 / LB_TO_KG));
     }
 
