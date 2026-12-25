@@ -117,7 +117,7 @@
     border-radius: 24px;
     padding: 28px;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
     box-shadow: 0 1px 0 rgba(20,19,15,0.04), 0 30px 60px -40px rgba(20,19,15,0.18);
   }
@@ -929,6 +929,17 @@
     margin-left: auto; margin-right: auto;
   }
 
+  /* eco city closing illustration */
+  .eco-banner {
+    margin-top: 40px;
+    line-height: 0;
+  }
+  .eco-banner svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
   /* ---------- modal ---------- */
   .modal-backdrop {
     position: fixed; inset: 0;
@@ -1097,7 +1108,7 @@
 
   /* responsive */
   @media (max-width: 1080px) {
-    .shell { grid-template-columns: 1fr; }
+    .shell { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 720px) {
     .row.two, .row.three { grid-template-columns: 1fr; }
@@ -1105,6 +1116,18 @@
     .method-toggle { grid-template-columns: 1fr; }
     main { padding: 0 14px 60px; }
     .topbar { padding: 18px 16px; }
+    .hero h1 { white-space: normal; text-wrap: balance; }
+    .shell { padding: 20px; border-radius: 18px; }
+    .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 auto; }
+    .panel-head-top { flex-wrap: wrap; gap: 10px; }
+    .bottom-bar { flex-direction: column; align-items: stretch; }
+    .bar-progress-wrap { max-width: none; margin-right: 0; }
+    .nav-arrows { justify-content: space-between; }
+    .arrow-btn.next-pill, .calc-btn.show { flex: 1 1 auto; justify-content: center; }
+    .modal-backdrop { padding: 14px; }
+    .modal { padding: 26px 20px 24px; }
   }
 </style>
 </head>
@@ -1605,6 +1628,150 @@
     Emission factors from EPA 2025, NYC Local Law 97, WRI Cool Food Pledge, Arup, and TRACE / isla 2025 (European reference, n=954). Benchmark is European, not NYC-specific.
   </p>
 
+  <div class="eco-banner" aria-hidden="true">
+    <svg viewBox="0 0 1200 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
+      <circle cx="860" cy="120" r="95" fill="var(--leaf)" opacity="0.35"/>
+
+      <path d="M0,268 C150,250 260,284 420,262 C600,238 720,278 900,258 C1020,244 1110,266 1200,254 L1200,300 L0,300 Z" fill="var(--leaf-soft)"/>
+
+      <g>
+        <line x1="1110" y1="250" x2="1110" y2="96" stroke="var(--forest-2)" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="1110" cy="96" r="7" fill="var(--clay)"/>
+        <g stroke="var(--forest-2)" stroke-width="5" stroke-linecap="round">
+          <line x1="1110" y1="96" x2="1150" y2="68"/>
+          <line x1="1110" y1="96" x2="1078" y2="128"/>
+          <line x1="1110" y1="96" x2="1128" y2="140"/>
+        </g>
+      </g>
+
+      <g>
+        <rect x="40" y="150" width="72" height="118" rx="6" fill="var(--moss)"/>
+        <rect x="56" y="168" width="40" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.8"/>
+        <rect x="56" y="192" width="40" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.6"/>
+        <rect x="56" y="216" width="40" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.8"/>
+      </g>
+
+      <g>
+        <rect x="128" y="186" width="58" height="82" rx="6" fill="var(--brand)"/>
+        <path d="M128,186 q12,-20 29,-20 q17,0 29,20 Z" fill="var(--leaf-deep)"/>
+        <circle cx="140" cy="182" r="6" fill="var(--leaf)"/>
+        <circle cx="157" cy="176" r="7" fill="var(--leaf)"/>
+        <circle cx="174" cy="182" r="6" fill="var(--leaf)"/>
+      </g>
+
+      <g>
+        <rect x="204" y="96" width="96" height="172" rx="6" fill="var(--forest-2)"/>
+        <rect x="222" y="118" width="28" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.75"/>
+        <rect x="222" y="142" width="28" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.5"/>
+        <rect x="222" y="166" width="28" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.75"/>
+        <rect x="258" y="118" width="28" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.5"/>
+        <rect x="258" y="142" width="28" height="10" rx="3" fill="var(--leaf)" opacity="0.9"/>
+        <rect x="258" y="166" width="28" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.5"/>
+        <g transform="translate(212,86) rotate(-14)">
+          <rect x="0" y="0" width="60" height="22" rx="3" fill="var(--ink-2)"/>
+          <line x1="12" y1="0" x2="12" y2="22" stroke="var(--forest-2)" stroke-width="1.5"/>
+          <line x1="24" y1="0" x2="24" y2="22" stroke="var(--forest-2)" stroke-width="1.5"/>
+          <line x1="36" y1="0" x2="36" y2="22" stroke="var(--forest-2)" stroke-width="1.5"/>
+          <line x1="48" y1="0" x2="48" y2="22" stroke="var(--forest-2)" stroke-width="1.5"/>
+        </g>
+      </g>
+
+      <g>
+        <ellipse cx="335" cy="266" rx="20" ry="7" fill="var(--leaf-deep)" opacity="0.5"/>
+        <rect x="329" y="232" width="12" height="34" rx="3" fill="var(--moss)"/>
+        <circle cx="335" cy="214" r="26" fill="var(--leaf)"/>
+        <circle cx="320" cy="222" r="17" fill="var(--leaf-deep)"/>
+      </g>
+
+      <g>
+        <rect x="372" y="168" width="64" height="100" rx="6" fill="var(--brand)"/>
+        <rect x="388" y="186" width="32" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.75"/>
+        <rect x="388" y="210" width="32" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.5"/>
+        <rect x="388" y="234" width="32" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.75"/>
+      </g>
+
+      <g>
+        <rect x="455" y="72" width="112" height="196" rx="8" fill="var(--forest)"/>
+        <rect x="475" y="96" width="30" height="12" rx="3" fill="var(--leaf-soft)" opacity="0.7"/>
+        <rect x="475" y="124" width="30" height="12" rx="3" fill="var(--leaf)" opacity="0.85"/>
+        <rect x="475" y="152" width="30" height="12" rx="3" fill="var(--leaf-soft)" opacity="0.4"/>
+        <rect x="475" y="180" width="30" height="12" rx="3" fill="var(--leaf-soft)" opacity="0.7"/>
+        <rect x="517" y="96" width="30" height="12" rx="3" fill="var(--leaf-soft)" opacity="0.4"/>
+        <rect x="517" y="124" width="30" height="12" rx="3" fill="var(--leaf-soft)" opacity="0.7"/>
+        <rect x="517" y="152" width="30" height="12" rx="3" fill="var(--leaf-soft)" opacity="0.4"/>
+        <rect x="517" y="180" width="30" height="12" rx="3" fill="var(--leaf)" opacity="0.85"/>
+        <rect x="500" y="56" width="22" height="18" rx="3" fill="var(--forest)"/>
+      </g>
+
+      <g>
+        <rect x="585" y="194" width="62" height="74" rx="6" fill="var(--moss)"/>
+        <path d="M585,194 q10,-18 31,-18 q21,0 31,18 Z" fill="var(--leaf-deep)"/>
+        <circle cx="598" cy="190" r="6" fill="var(--leaf)"/>
+        <circle cx="616" cy="184" r="7" fill="var(--leaf)"/>
+        <circle cx="634" cy="190" r="6" fill="var(--leaf)"/>
+      </g>
+
+      <g>
+        <rect x="662" y="128" width="84" height="140" rx="6" fill="var(--forest-2)"/>
+        <rect x="678" y="148" width="24" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.75"/>
+        <rect x="678" y="170" width="24" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.5"/>
+        <rect x="678" y="192" width="24" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.75"/>
+        <rect x="708" y="148" width="24" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.5"/>
+        <rect x="708" y="170" width="24" height="10" rx="3" fill="var(--leaf)" opacity="0.9"/>
+        <rect x="708" y="192" width="24" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.5"/>
+      </g>
+
+      <g>
+        <ellipse cx="795" cy="268" rx="16" ry="6" fill="var(--leaf-deep)" opacity="0.5"/>
+        <rect x="790" y="238" width="10" height="30" rx="3" fill="var(--moss)"/>
+        <circle cx="795" cy="222" r="21" fill="var(--leaf-deep)"/>
+        <circle cx="783" cy="228" r="14" fill="var(--leaf)"/>
+      </g>
+
+      <g>
+        <rect x="826" y="160" width="70" height="108" rx="6" fill="var(--brand)"/>
+        <g transform="translate(834,148) rotate(-10)">
+          <rect x="0" y="0" width="54" height="20" rx="3" fill="var(--ink-2)"/>
+          <line x1="11" y1="0" x2="11" y2="20" stroke="var(--brand)" stroke-width="1.5"/>
+          <line x1="22" y1="0" x2="22" y2="20" stroke="var(--brand)" stroke-width="1.5"/>
+          <line x1="33" y1="0" x2="33" y2="20" stroke="var(--brand)" stroke-width="1.5"/>
+          <line x1="44" y1="0" x2="44" y2="20" stroke="var(--brand)" stroke-width="1.5"/>
+        </g>
+        <rect x="840" y="202" width="26" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.75"/>
+        <rect x="840" y="226" width="26" height="10" rx="3" fill="var(--leaf-soft)" opacity="0.5"/>
+      </g>
+
+      <g>
+        <rect x="910" y="182" width="58" height="86" rx="6" fill="var(--moss)"/>
+        <path d="M910,182 q9,-16 29,-16 q20,0 29,16 Z" fill="var(--leaf-deep)"/>
+        <circle cx="922" cy="178" r="5" fill="var(--leaf)"/>
+        <circle cx="939" cy="173" r="6" fill="var(--leaf)"/>
+        <circle cx="956" cy="178" r="5" fill="var(--leaf)"/>
+      </g>
+
+      <g>
+        <rect x="982" y="110" width="98" height="158" rx="6" fill="var(--forest)"/>
+        <rect x="1000" y="132" width="26" height="11" rx="3" fill="var(--leaf-soft)" opacity="0.7"/>
+        <rect x="1000" y="158" width="26" height="11" rx="3" fill="var(--leaf-soft)" opacity="0.4"/>
+        <rect x="1000" y="184" width="26" height="11" rx="3" fill="var(--leaf)" opacity="0.85"/>
+        <rect x="1036" y="132" width="26" height="11" rx="3" fill="var(--leaf-soft)" opacity="0.4"/>
+        <rect x="1036" y="158" width="26" height="11" rx="3" fill="var(--leaf-soft)" opacity="0.7"/>
+        <rect x="1036" y="184" width="26" height="11" rx="3" fill="var(--leaf-soft)" opacity="0.4"/>
+      </g>
+
+      <g>
+        <rect x="1000" y="268" width="140" height="7" rx="3.5" fill="var(--rule)"/>
+      </g>
+
+      <g>
+        <ellipse cx="60" cy="278" rx="22" ry="7" fill="var(--leaf-deep)" opacity="0.4"/>
+        <rect x="54" y="246" width="12" height="32" rx="3" fill="var(--moss)"/>
+        <circle cx="60" cy="228" r="28" fill="var(--leaf)"/>
+        <circle cx="44" cy="236" r="18" fill="var(--leaf-deep)"/>
+      </g>
+    </svg>
+  </div>
+
   <!-- ============== INFO MODAL ============== -->
   <div class="modal-backdrop" id="info-modal" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
@@ -1718,6 +1885,7 @@
       t.classList.toggle('on', selected);
       t.setAttribute('aria-selected', String(selected));
       t.tabIndex = selected ? 0 : -1;
+      if (selected) t.scrollIntoView({ block: 'nearest', inline: 'center' });
     });
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.panel === name));
     // collapse venue advanced section on every tab switch
